@@ -23,11 +23,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid #196e83; outline-
 .preset-controls, .benchmark { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 select { font: inherit; color: inherit; background: white; border: 1px solid var(--line); border-radius: 6px; padding: 7px; font-size: .82rem; max-width: 100%; }
 .benchmark { justify-content: space-between; padding: 0 15px 12px; color: var(--muted); font-size: .78rem; }
-details { border-block: 1px solid var(--line); padding: 9px 0; margin: 13px 0; }
-summary { cursor: pointer; font-size: .88rem; font-weight: 700; }
-.leg-pick { display: block; font-size: .78rem; margin-top: 8px; }
-.leg-field { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 5px; font-size: .76rem; }
-.leg-field input { width: 98px; padding: 4px; border: 1px solid var(--line); border-radius: 5px; font: inherit; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(305px, 345px); gap: 18px; align-items: start; }
 .viewer, aside { background: white; border: 1px solid var(--line); border-radius: 12px; }
 .viewer { overflow: hidden; }
@@ -42,6 +37,7 @@ canvas { display: block; width: 100%; height: clamp(290px, 59vh, 610px); backgro
 .legend span { display: flex; align-items: center; gap: 6px; }
 .legend i { width: 16px; border-top: 2px solid; }
 .legend .plate { color: var(--plate); }
+.legend .foundation { color: #8298a4; }
 .legend .rod { color: var(--rod); }
 .legend .crank { color: var(--crank); }
 .legend .gap { color: var(--gap); border-top-style: dashed; }

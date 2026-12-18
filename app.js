@@ -11,12 +11,12 @@
   let model;
 
   const dimensionFields = [
-    ['plateDiameter', '頂板直徑', 20, 1600, 'mm'],
-    ['upperRadius', '上接點平均半徑', 1, 800, 'mm'],
-    ['baseRadius', '底座平均軸心半徑', 1, 2000, 'mm'],
-    ['crankLength', '曲柄平均長度', 1, 1500, 'mm'],
-    ['rodLength', '連桿平均長度', 1, 1500, 'mm'],
-    ['height', '頂板基準高度', 0, 2200, 'mm'],
+    ['plateDiameter', '頂板直徑', 80, 800, 'mm'],
+    ['upperRadius', '上接點半徑', 10, 350, 'mm'],
+    ['baseRadius', '底座軸心半徑', 10, 350, 'mm'],
+    ['crankLength', '曲柄長', 5, 250, 'mm'],
+    ['rodLength', '連桿長', 10, 500, 'mm'],
+    ['height', '頂板離軸心高度', 0, 500, 'mm'],
   ];
   const layoutFields = [
     ['upperHalfAngle', '上接點成對半角', 0, 59, '°'],
@@ -73,15 +73,13 @@
     }
   }
 
-  const rad = Math.PI / 180;
   const mean = array => array.reduce((sum, value) => sum + value, 0) / array.length;
   const radius = ([x, y]) => Math.hypot(x, y);
-  const bearing = ([x, y]) => Math.atan2(y, x);
 
   function loadConfiguration() {
     name = $('configuration').value;
     source = structuredClone(name === 'baseline' ? preset : candidates[name]);
-    if (name !== 'baseline') {
+    if (!source.dimensions) {
       const radii = source.legs.map(leg => radius(leg.upper));
       source.dimensions = {
         ...preset.dimensions,
@@ -94,15 +92,16 @@
       };
     }
     dimensions = { ...source.dimensions };
-    mountControls($('dimensions'), dimensionFields, dimensions);
-    $('layout-group').hidden = name !== 'baseline';
+    const fields = name === 'double' ? dimensionFields.map(([key, label, ...rest]) =>
+      [key, key === 'baseRadius' ? '底座雙圈平均半徑' : label, ...rest]) : dimensionFields;
+    mountControls($('dimensions'), fields, dimensions);
+    $('layout-group').hidden = name === 'double';
     mountControls($('layout'), layoutFields, dimensions);
     const data = candidates[name].summary;
     const result = data.condition === null
       ? `約 ${data.firstFailureTilt.toFixed(1)}° 起有方向無解`
       : `最差條件數 ${data.condition.toFixed(3)}`;
     $('benchmark').textContent = `預設構型 · 全向 15°｜${result}｜水平 ${data.neutral.toFixed(3)}`;
-    showLeg();
     update();
   }
 
@@ -110,65 +109,6 @@
     Object.assign(pose, values);
     for (const sync of poseControls.values()) sync();
     update();
-  }
-
-  function unit(azimuth, elevation) {
-    return [Math.cos(elevation) * Math.cos(azimuth), Math.cos(elevation) * Math.sin(azimuth), Math.sin(elevation)];
-  }
-
-  function axisAndArm(azimuth, elevation, phase) {
-    const axis = unit(azimuth, elevation);
-    const e = unit(azimuth + Math.PI / 2, 0);
-    const f = unit(azimuth + Math.PI, Math.PI / 2 - elevation);
-    return { axis, armDirection: e.map((x, i) => x * Math.cos(phase) + f[i] * Math.sin(phase)) };
-  }
-
-  function showLeg() {
-    const leg = source.legs[Number($('leg-index').value)];
-    const azimuth = bearing(leg.axis);
-    const elevation = Math.atan2(leg.axis[2], radius(leg.axis));
-    const { armDirection: e } = axisAndArm(azimuth, elevation, 0);
-    const { armDirection: f } = axisAndArm(azimuth, elevation, Math.PI / 2);
-    const dot = (a, b) => a.reduce((sum, x, i) => sum + x * b[i], 0);
-    const phase = Math.atan2(dot(leg.armDirection, f), dot(leg.armDirection, e));
-    const settings = { azimuth, elevation, phase };
-    const group = $('leg-fields');
-    group.replaceChildren();
-    function field(label, value, min, max, set) {
-      const row = document.createElement('label');
-      row.className = 'leg-field';
-      row.append(label);
-      const input = document.createElement('input');
-      input.type = 'number';
-      input.step = 'any';
-      input.min = min;
-      input.max = max;
-      input.value = display(value);
-      input.addEventListener('input', () => {
-        if (!Number.isFinite(input.valueAsNumber) || !input.validity.valid) return;
-        set(input.valueAsNumber);
-        update();
-      });
-      row.append(input);
-      group.append(row);
-    }
-    for (const [key, label] of [['upper', '上接點'], ['pivot', '底座軸心']]) {
-      for (const [i, xyz] of ['X', 'Y', 'Z'].entries()) {
-        field(`${label} ${xyz}（mm）`, leg[key][i], -5000, 5000, value => { leg[key][i] = value; });
-      }
-    }
-    field('曲柄長（mm）', leg.crank, .01, 5000, value => { leg.crank = value; });
-    field('連桿長（mm）', leg.rod, .01, 5000, value => { leg.rod = value; });
-    for (const [key, label, limit] of [
-      ['azimuth', '馬達軸方位（°）', 360],
-      ['elevation', '馬達軸仰角（°）', 90],
-      ['phase', '曲柄零位相位（°）', 360],
-    ]) {
-      field(label, settings[key] / rad, -limit, limit, value => {
-        settings[key] = value * rad;
-        Object.assign(leg, axisAndArm(settings.azimuth, settings.elevation, settings.phase));
-      });
-    }
   }
 
   function circle(radius, at) {
@@ -206,11 +146,13 @@
     }
     const base = [...baseRings.values()].filter(ring => ring.count >= 3)
       .map(ring => circle(ring.radius, ([x, y]) => [x, y, ring.height]));
+    const foundationRadius = Math.max(...model.legs.map(leg => radius(leg.pivot))) + 12;
+    const foundation = circle(foundationRadius, ([x, y]) => [x, y, 0]);
     const top = circle(dimensions.plateDiameter / 2, model.toWorld);
     const orbits = $('show-orbits').checked
       ? model.legs.map(leg => Array.from({ length: 48 }, (_, i) => leg.orbit(i * 7.5)))
       : [];
-    const points = [...base.flat(), ...top, ...orbits.flat(), ...model.legs.flatMap(leg => [leg.pivot, leg.tip, leg.upper])].map(project);
+    const points = [...foundation, ...base.flat(), ...top, ...orbits.flat(), ...model.legs.flatMap(leg => [leg.pivot, leg.tip, leg.upper])].map(project);
     const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
     const bounds = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
     const [left, right, low, high] = bounds;
@@ -243,7 +185,11 @@
         ctx.fillRect(x, y, 1, 1);
       }
     }
+    path(foundation, '#aabcc4', 1, { close: true, fill: '#e6edf0' });
     for (const ring of base) path(ring, colors.base, 1, { close: true, dashed: true });
+    for (const { pivot } of model.legs) {
+      if (pivot[2] > 0.1) path([[pivot[0], pivot[1], 0], pivot], '#8298a4', 1, { dashed: true });
+    }
     path(top, colors.plate, 1.6, { close: true, fill: '#e2f1ee' });
     const anchors = model.legs.map(leg => leg.upper);
     path(anchors, '#63a6a4', 1, { close: true, dashed: true });
@@ -315,8 +261,6 @@
     });
   }
   mountControls($('pose'), poseFields, pose, poseControls);
-  preset.legs.forEach((_, index) => $('leg-index').add(new Option(String(index + 1), String(index))));
-  $('leg-index').addEventListener('change', showLeg);
   $('configuration').addEventListener('change', loadConfiguration);
   $('show-orbits').addEventListener('change', draw);
   $('reset').addEventListener('click', () => {
@@ -330,5 +274,7 @@
   });
   window.addEventListener('resize', draw);
   new ResizeObserver(draw).observe(canvas);
+  const requested = new URLSearchParams(location.search).get('configuration');
+  if (Object.hasOwn(candidates, requested)) $('configuration').value = requested;
   loadConfiguration();
 })();

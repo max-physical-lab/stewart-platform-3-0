@@ -18,7 +18,7 @@
         <select id="configuration" aria-label="構型">
           <option value="baseline">2.0 原始</option>
           <option value="double">雙圈 · 中心最佳</option>
-          <option value="optimized">全向 15° · 最差姿態最佳化</option>
+          <option value="optimized">對稱候選 · 全向 15°</option>
         </select>
         <button id="reset" type="button">還原此構型</button>
       </div>
@@ -36,6 +36,7 @@
         <canvas id="diagram" role="img" aria-label="頂板、底座、曲柄、連桿與六個頂板接點"></canvas>
         <div class="legend">
           <span><i class="plate"></i>頂板</span>
+          <span><i class="foundation"></i>底座平面</span>
           <span><i class="rod"></i>連桿</span>
           <span><i class="crank"></i>曲柄</span>
           <span><i class="gap"></i>無解</span>
@@ -51,12 +52,6 @@
         <fieldset><legend>機構尺寸</legend><div id="dimensions"></div></fieldset>
         <output id="rim" class="note" aria-live="polite"></output>
         <fieldset id="layout-group"><legend>機構角度</legend><div id="layout"></div></fieldset>
-        <details>
-          <summary>逐腿編輯</summary>
-          <label class="leg-pick">腿 <select id="leg-index"></select></label>
-          <p class="note">逐腿資料是基準值。上接點以頂板中心為原點，軸心用底座座標。共用尺寸的縮放會再套用。</p>
-          <div id="leg-fields"></div>
-        </details>
         <fieldset><legend>頂板姿態</legend><div id="pose"></div></fieldset>
       </aside>
     </div>
