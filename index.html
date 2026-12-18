@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stewart 3.0 · 機構幾何</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="preset.js"></script>
+  <script defer src="geometry.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <h1>Stewart 3.0 <span>機構幾何</span></h1>
+      <button id="reset" type="button">還原 2.0</button>
+    </header>
+    <div class="workspace">
+      <section class="viewer" aria-label="六腿機構圖">
+        <div class="viewer-bar">
+          <output id="closure" aria-live="polite"></output>
+          <div class="views" aria-label="視角">
+            <button type="button" data-view="oblique" aria-pressed="true">斜視</button>
+            <button type="button" data-view="top" aria-pressed="false">俯視</button>
+            <button type="button" data-view="side" aria-pressed="false">側視</button>
+          </div>
+        </div>
+        <canvas id="diagram" role="img" aria-label="頂板、底座、曲柄、連桿與六個頂板接點"></canvas>
+        <div class="legend">
+          <span><i class="plate"></i>頂板</span>
+          <span><i class="rod"></i>連桿</span>
+          <span><i class="crank"></i>曲柄</span>
+          <span><i class="gap"></i>無解</span>
+        </div>
+        <div class="angles" id="angles" aria-label="各腿曲柄角"></div>
+        <p class="note">角度以 2.0 的曲柄零位為基準。閉合判定只看幾何。</p>
+      </section>
+      <aside aria-label="幾何與姿態設定">
+        <fieldset><legend>機構尺寸</legend><div id="dimensions"></div></fieldset>
+        <output id="rim" class="note" aria-live="polite"></output>
+        <fieldset><legend>頂板姿態</legend><div id="pose"></div></fieldset>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
