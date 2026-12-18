@@ -6,6 +6,7 @@
   <title>Stewart 3.0 · 機構幾何</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="preset.js"></script>
+  <script defer src="candidates.js"></script>
   <script defer src="geometry.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -13,7 +14,14 @@
   <main>
     <header class="page-header">
       <h1>Stewart 3.0 <span>機構幾何</span></h1>
-      <button id="reset" type="button">還原 2.0</button>
+      <div class="preset-controls">
+        <select id="configuration" aria-label="構型">
+          <option value="baseline">2.0 原始</option>
+          <option value="double">雙圈 · 中心最佳</option>
+          <option value="optimized">全向 15° · 最差姿態最佳化</option>
+        </select>
+        <button id="reset" type="button">還原此構型</button>
+      </div>
     </header>
     <div class="workspace">
       <section class="viewer" aria-label="六腿機構圖">
@@ -34,12 +42,21 @@
           <label class="orbit-toggle"><input id="show-orbits" type="checkbox">顯示曲柄轉動平面</label>
         </div>
         <div class="angles" id="angles" aria-label="各腿曲柄角"></div>
-        <p class="note">角度以 2.0 的曲柄零位為基準。閉合判定只看幾何。</p>
+        <div class="benchmark">
+          <output id="benchmark"></output>
+          <button id="worst-pose" type="button">看原始構型的最差姿態</button>
+        </div>
       </section>
       <aside aria-label="幾何與姿態設定">
         <fieldset><legend>機構尺寸</legend><div id="dimensions"></div></fieldset>
         <output id="rim" class="note" aria-live="polite"></output>
-        <fieldset><legend>機構角度</legend><div id="layout"></div></fieldset>
+        <fieldset id="layout-group"><legend>機構角度</legend><div id="layout"></div></fieldset>
+        <details>
+          <summary>逐腿編輯</summary>
+          <label class="leg-pick">腿 <select id="leg-index"></select></label>
+          <p class="note">逐腿資料是基準值。上接點以頂板中心為原點，軸心用底座座標。共用尺寸的縮放會再套用。</p>
+          <div id="leg-fields"></div>
+        </details>
         <fieldset><legend>頂板姿態</legend><div id="pose"></div></fieldset>
       </aside>
     </div>

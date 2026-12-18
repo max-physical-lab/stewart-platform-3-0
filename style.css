@@ -20,6 +20,14 @@ button { font: inherit; font-size: .82rem; color: inherit; background: white; cu
 button:hover { background: #eaf4f4; }
 button[aria-pressed="true"] { color: white; background: #176065; border-color: #176065; }
 button:focus-visible, input:focus-visible { outline: 2px solid #196e83; outline-offset: 2px; }
+.preset-controls, .benchmark { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+select { font: inherit; color: inherit; background: white; border: 1px solid var(--line); border-radius: 6px; padding: 7px; font-size: .82rem; max-width: 100%; }
+.benchmark { justify-content: space-between; padding: 0 15px 12px; color: var(--muted); font-size: .78rem; }
+details { border-block: 1px solid var(--line); padding: 9px 0; margin: 13px 0; }
+summary { cursor: pointer; font-size: .88rem; font-weight: 700; }
+.leg-pick { display: block; font-size: .78rem; margin-top: 8px; }
+.leg-field { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 5px; font-size: .76rem; }
+.leg-field input { width: 98px; padding: 4px; border: 1px solid var(--line); border-radius: 5px; font: inherit; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(305px, 345px); gap: 18px; align-items: start; }
 .viewer, aside { background: white; border: 1px solid var(--line); border-radius: 12px; }
 .viewer { overflow: hidden; }
@@ -55,6 +63,7 @@ legend { width: 100%; padding: 0 0 8px; border-bottom: 1px solid var(--line); fo
 .control input[type="number"] { width: 100%; border: 1px solid var(--line); border-radius: 5px; padding: 4px 4px 4px 6px; font: .76rem ui-monospace, monospace; color: inherit; }
 .unit { color: var(--muted); }
 @media (max-width: 760px) {
+  .page-header { flex-wrap: wrap; }
   .workspace { grid-template-columns: minmax(0, 1fr); }
   canvas { height: clamp(250px, 46vh, 425px); }
 }
