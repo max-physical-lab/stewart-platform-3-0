@@ -31,6 +31,7 @@
           <span><i class="rod"></i>連桿</span>
           <span><i class="crank"></i>曲柄</span>
           <span><i class="gap"></i>無解</span>
+          <label class="orbit-toggle"><input id="show-orbits" type="checkbox">顯示曲柄轉動平面</label>
         </div>
         <div class="angles" id="angles" aria-label="各腿曲柄角"></div>
         <p class="note">角度以 2.0 的曲柄零位為基準。閉合判定只看幾何。</p>
@@ -38,6 +39,7 @@
       <aside aria-label="幾何與姿態設定">
         <fieldset><legend>機構尺寸</legend><div id="dimensions"></div></fieldset>
         <output id="rim" class="note" aria-live="polite"></output>
+        <fieldset><legend>機構角度</legend><div id="layout"></div></fieldset>
         <fieldset><legend>頂板姿態</legend><div id="pose"></div></fieldset>
       </aside>
     </div>

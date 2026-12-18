@@ -11,7 +11,11 @@ const preset = {
     "baseRadius": 155.2147052023041,
     "crankLength": 108.60000000000002,
     "rodLength": 165.01638381289052,
-    "height": 126.56466679564474
+    "height": 126.56466679564474,
+    "baseHalfAngle": 19.206706695089647,
+    "plateClocking": 0,
+    "crankPlaneYaw": -4.2067066950896495,
+    "crankPlaneLean": 0
   },
   "center": [
     1.1842378929335004e-14,

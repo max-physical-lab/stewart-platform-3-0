@@ -37,6 +37,8 @@ canvas { display: block; width: 100%; height: clamp(290px, 59vh, 610px); backgro
 .legend .rod { color: var(--rod); }
 .legend .crank { color: var(--crank); }
 .legend .gap { color: var(--gap); border-top-style: dashed; }
+.orbit-toggle { margin-left: auto; display: flex; align-items: center; gap: 5px; }
+.orbit-toggle input { accent-color: var(--plate); margin: 0; }
 .angles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .angle { font-size: .72rem; color: var(--muted); }
 .angle strong { display: block; font: 650 .93rem ui-monospace, monospace; color: #172934; margin-top: 3px; white-space: nowrap; }

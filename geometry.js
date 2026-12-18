@@ -6,6 +6,19 @@ const geometry = (() => {
   const dot = (a, b) => a.reduce((sum, x, i) => sum + x * b[i], 0);
   const cross = ([x, y, z], [a, b, c]) => [y*c-z*b, z*a-x*c, x*b-y*a];
   const wrap = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
+  const vertical = [0, 0, 1];
+
+  function pairSide(point) {
+    const bearing = Math.atan2(point[1], point[0]);
+    const pair = (bearing / rad - 90) / 120;
+    return Math.sign(pair - Math.round(pair));
+  }
+
+  function lean(vector, hinge, angle) {
+    const c = Math.cos(angle * rad), s = Math.sin(angle * rad);
+    return add(add(scale(vector, c), scale(cross(hinge, vector), s)),
+      scale(hinge, dot(hinge, vector) * (1 - c)));
+  }
 
   function rotation(roll, pitch, yaw) {
     const [sr, sp, sy] = [roll, pitch, yaw].map(deg => Math.sin(deg * rad));
@@ -32,8 +45,12 @@ const geometry = (() => {
     // When no exact solution exists, draw the closest end of the crank circle.
     const delta = h <= tolerance ? 0 : Math.acos(Math.max(-1, Math.min(1, target / h)));
     const angle = free ? 0 : wrap(base + branch * delta);
-    const tip = add(pivot, scale(add(scale(leg.armDirection, Math.cos(angle)), scale(tangent, Math.sin(angle))), crank));
-    return { pivot, tip, upper, reachable, free, angle: angle / rad, gap: Math.abs(Math.hypot(...sub(upper, tip)) - rod) };
+    const orbit = degrees => {
+      const theta = degrees * rad;
+      return add(pivot, scale(add(scale(leg.armDirection, Math.cos(theta)), scale(tangent, Math.sin(theta))), crank));
+    };
+    const tip = orbit(angle / rad);
+    return { pivot, tip, upper, orbit, reachable, free, angle: angle / rad, gap: Math.abs(Math.hypot(...sub(upper, tip)) - rod) };
   }
 
   function solve(source, dimensions, pose) {
@@ -43,21 +60,27 @@ const geometry = (() => {
     const toWorld = point => add(center, rotatePlate(point));
     const legs = source.legs.map(leg => {
       const [x, y, z] = leg.upper;
-      const bearing = Math.atan2(y, x);
-      const clocking = (bearing / rad - 90) / 120;
-      const side = Math.sign(clocking - Math.round(clocking));
-      const turn = rotation(0, 0, side * (dimensions.upperHalfAngle - baseline.upperHalfAngle));
+      const turn = rotation(0, 0, dimensions.plateClocking - baseline.plateClocking
+        + pairSide(leg.upper) * (dimensions.upperHalfAngle - baseline.upperHalfAngle));
       const ratio = dimensions.upperRadius / baseline.upperRadius;
       const upper = toWorld(turn([x * ratio, y * ratio, z]));
       const baseRatio = dimensions.baseRadius / baseline.baseRadius;
-      const pivot = [leg.pivot[0] * baseRatio, leg.pivot[1] * baseRatio, leg.pivot[2]];
+      const baseSide = pairSide(leg.pivot);
+      const baseTurn = baseSide * (dimensions.baseHalfAngle - baseline.baseHalfAngle);
+      const pivot = rotation(0, 0, baseTurn)([leg.pivot[0] * baseRatio, leg.pivot[1] * baseRatio, leg.pivot[2]]);
+      const turnAxis = rotation(0, 0, baseTurn + baseSide * (dimensions.crankPlaneYaw - baseline.crankPlaneYaw));
+      const axis = turnAxis(leg.axis);
+      const azimuth = Math.atan2(axis[1], axis[0]);
+      const hinge = cross([Math.cos(azimuth), Math.sin(azimuth), 0], vertical);
+      const tilt = dimensions.crankPlaneLean - baseline.crankPlaneLean;
+      const oriented = { axis: lean(axis, hinge, tilt), armDirection: lean(turnAxis(leg.armDirection), hinge, tilt) };
       const crank = leg.crank * dimensions.crankLength / baseline.crankLength;
       const rod = leg.rod * dimensions.rodLength / baseline.rodLength;
       const reference = add(source.center, leg.upper);
       const minus = legAt(leg, leg.pivot, reference, leg.crank, leg.rod, -1);
       const plus = legAt(leg, leg.pivot, reference, leg.crank, leg.rod, 1);
       const branch = Math.abs(minus.angle) <= Math.abs(plus.angle) ? -1 : 1;
-      return legAt(leg, pivot, upper, crank, rod, branch);
+      return legAt(oriented, pivot, upper, crank, rod, branch);
     });
     return { legs, center, toWorld };
   }

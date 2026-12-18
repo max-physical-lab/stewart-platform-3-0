@@ -11,11 +11,17 @@
   const dimensionFields = [
     ['plateDiameter', '頂板直徑', 80, 800, 'mm'],
     ['upperRadius', '上接點半徑', 10, 350, 'mm'],
-    ['upperHalfAngle', '上接點成對半角', 0, 59, '°'],
     ['baseRadius', '底座軸心半徑', 10, 350, 'mm'],
     ['crankLength', '曲柄長', 5, 250, 'mm'],
     ['rodLength', '連桿長', 10, 500, 'mm'],
     ['height', '頂板離軸心高度', 0, 500, 'mm'],
+  ];
+  const layoutFields = [
+    ['upperHalfAngle', '上接點成對半角', 0, 59, '°'],
+    ['baseHalfAngle', '底座軸心成對半角', 0, 59, '°'],
+    ['plateClocking', '上下接點相對轉角', -180, 180, '°'],
+    ['crankPlaneYaw', '曲柄平面方位偏角', -90, 90, '°'],
+    ['crankPlaneLean', '曲柄平面偏離垂直', -90, 90, '°'],
   ];
   const poseFields = [
     ['x', 'X 平移', -250, 250, 'mm'],
@@ -97,7 +103,10 @@
     const baseZ = preset.legs[0].pivot[2];
     const base = circle(dimensions.baseRadius, ([x, y]) => [x, y, baseZ]);
     const top = circle(dimensions.plateDiameter / 2, model.toWorld);
-    const points = [...base, ...top, ...model.legs.flatMap(leg => [leg.pivot, leg.tip, leg.upper])].map(project);
+    const orbits = $('show-orbits').checked
+      ? model.legs.map(leg => Array.from({ length: 48 }, (_, i) => leg.orbit(i * 7.5)))
+      : [];
+    const points = [...base, ...top, ...orbits.flat(), ...model.legs.flatMap(leg => [leg.pivot, leg.tip, leg.upper])].map(project);
     const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
     const bounds = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
     const [left, right, low, high] = bounds;
@@ -134,6 +143,7 @@
     path(top, colors.plate, 1.6, { close: true, fill: '#e2f1ee' });
     const anchors = model.legs.map(leg => leg.upper);
     path(anchors, '#63a6a4', 1, { close: true, dashed: true });
+    for (const orbit of orbits) path(orbit, '#ae784f', 1, { close: true, dashed: true });
 
     for (const leg of model.legs) {
       path([leg.pivot, leg.tip], colors.crank, 2.4);
@@ -199,7 +209,9 @@
     });
   }
   mountControls($('dimensions'), dimensionFields, dimensions);
+  mountControls($('layout'), layoutFields, dimensions);
   mountControls($('pose'), poseFields, pose);
+  $('show-orbits').addEventListener('change', draw);
   $('reset').addEventListener('click', () => {
     resets.forEach(reset => reset());
     update();
